@@ -1,0 +1,78 @@
+<!-- Top bar -->
+<section class="toolbar container">
+  <input type="search" #q placeholder="Busca tu héroe" (input)="onSearch(q.value)" />
+  <button class="brand">MV_WIKI</button>
+</section>
+
+<!-- Resultados de búsqueda -->
+<section class="grid container" aria-live="polite">
+  @if (loading()) {
+    <div class="section content">Buscando…</div>
+  } @else if (results().length) {
+    <ul class="cards">
+      @for (c of results(); track c.id) {
+        <li class="card" (click)="pick(c)" role="button" tabindex="0">
+          <img [src]="thumb(c.thumbnail, 'standard_xlarge')" [alt]="c.name" />
+          <h3>{{ c.name }}</h3>
+          <p>{{ c.description || 'Sin descripción' }}</p>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<!-- Detalle del héroe -->
+<section class="detail container section" *ngIf="selected() as hero">
+  <header>
+    <img [src]="thumb(hero.thumbnail,'portrait_uncanny')" [alt]="hero.name" />
+    <div>
+      <h1 class="h2">{{ hero.name }}</h1>
+      <p>{{ hero.description || 'Sin descripción.' }}</p>
+
+      <div class="meta">
+        <span><b>Primera aparición:</b> {{ curios()?.primera || 'N/D' }}</span>
+        <span><b>Cómics:</b> {{ curios()?.comics || 0 }}</span>
+        <span><b>Series:</b> {{ curios()?.series || 0 }}</span>
+        <span><b>Eventos:</b> {{ curios()?.events || 0 }}</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="section content">
+    <section class="grid2" style="display:grid; gap:1rem; grid-template-columns: repeat(auto-fit,minmax(280px,1fr));">
+      <!-- Top comics -->
+      <div>
+        <h3>Top 5 cómics</h3>
+        @if (!topComics().length) {
+          <p>Sin datos.</p>
+        } @else {
+          <ul class="comics">
+            @for (cm of topComics(); track cm.id) {
+              <li>
+                <img [src]="thumb(cm.thumbnail,'standard_xlarge')" [alt]="cm.title" />
+                <div class="title">{{ cm.title }}</div>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <!-- Top peliculas -->
+      <div>
+        <h3>Top 5 películas</h3>
+        @if (!topMovies().length) {
+          <p>No encontramos películas con ese nombre.</p>
+        } @else {
+          <ul class="comics">
+            @for (mv of topMovies(); track mv.id) {
+              <li>
+                <img [src]="'https://image.tmdb.org/t/p/w300' + mv.poster_path" [alt]="mv.title" />
+                <div class="title">{{ mv.title }}</div>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </section>
+  </div>
+</section>
